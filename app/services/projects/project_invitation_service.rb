@@ -11,16 +11,9 @@ module Projects
       # Trouver ou créer un compte minimal
       user = User.find_by(email: email)
 
+      # Inscriptions fermées (02/12/2026) : on n'invite plus que des comptes existants.
       if user.nil?
-        temporary_password = SecureRandom.hex(16)
-        user = User.new(
-          email:      email,
-          password:   temporary_password,
-          first_name: "",
-          last_name:  ""
-        )
-        user.skip_confirmation! if user.respond_to?(:skip_confirmation!)
-        user.save!
+        raise InvitationError, "Les inscriptions sont fermées : impossible d'inviter une personne qui n'a pas encore de compte"
       end
 
       # Vérifier qu'il n'est pas déjà membre actif
